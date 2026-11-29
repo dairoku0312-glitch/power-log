@@ -1,7 +1,13 @@
-import { FIXED_TARGETS, SEED_ENTRY, daysUntil, dateKeyOf, sanitizeEntries, entryTotal, bests, weightSeries } from './log.js?v=20261123-1';
+import { FIXED_TARGETS, SEED_ENTRY, daysUntil, dateKeyOf, sanitizeEntries, entryTotal, bests, weightSeries, latestComposition } from './log.js?v=20261129-1';
 const $ = id => document.getElementById(id);
 const ENTRIES_KEY = 'power-log.entries.v1';
 const TARGET_KEY = 'power-log.target.v1';
+const HEIGHT_KEY = 'power-log.height.v1';
+let heightCm = 162; // 本人の身長を初期値にし、画面で変更できる
+try {
+  const saved = parseFloat(localStorage.getItem(HEIGHT_KEY));
+  if (Number.isFinite(saved) && saved > 0) heightCm = saved;
+} catch { /* 読めなければ初期値 */ }
 
 let entries;
 try {
@@ -76,6 +82,17 @@ function liftText(label, kg, rpe) {
   return `${label} <b>${kg}</b>${Number.isFinite(rpe) ? ` <span class="h-rpe">RPE${rpe}</span>` : ''}`;
 }
 
+function renderBodyComp() {
+  const comp = latestComposition(entries, heightCm);
+  $('body-comp').hidden = !comp;
+  if (!comp) return;
+  $('bc-fat').innerHTML = fmtKg(comp.fatMass);
+  $('bc-ffm').innerHTML = fmtKg(comp.ffm);
+  $('bc-muscle').innerHTML = fmtKg(comp.muscleMass);
+  $('bc-ffmi').textContent = comp.ffmi === null ? '—' : comp.ffmi;
+  $('bc-note').textContent = `${comp.date} の記録（体重 ${comp.weight} kg ・ 体脂肪率 ${comp.bf}%）から計算。筋肉量は除脂肪体重からの推定値です。`;
+}
+
 function renderHistory() {
   const sorted = entries.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   $('history-empty').hidden = sorted.length > 0;
@@ -87,7 +104,7 @@ function renderHistory() {
     left.innerHTML = `<div class="h-date">${esc(e.date)}${e.seed ? '<span class="h-seed">開始記録</span>' : ''}</div><div class="h-lifts">${lifts || '体重のみ'}</div>`;
     const meta = document.createElement('div');
     meta.className = 'h-meta';
-    meta.innerHTML = `${total !== null ? `合計 <b>${total}</b> kg<br>` : ''}${Number.isFinite(e.weight) ? `体重 <b>${e.weight}</b> kg` : ''}`;
+    meta.innerHTML = `${total !== null ? `合計 <b>${total}</b> kg<br>` : ''}${Number.isFinite(e.weight) ? `体重 <b>${e.weight}</b> kg` : ''}${Number.isFinite(e.bf) ? `<br>体脂肪 <b>${e.bf}</b> %` : ''}`;
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'h-del'; del.textContent = '×';
     del.setAttribute('aria-label', `${e.date}の記録を削除`);
@@ -101,7 +118,7 @@ function renderHistory() {
   }));
 }
 
-function render() { renderCountdowns(); renderBests(); renderHistory(); }
+function render() { renderCountdowns(); renderBests(); renderBodyComp(); renderHistory(); }
 
 const numVal = id => {
   const v = parseFloat($(id).value);
@@ -110,6 +127,10 @@ const numVal = id => {
 const rpeVal = id => {
   const v = parseFloat($(id).value);
   return Number.isFinite(v) && v >= 1 && v <= 10 ? v : null;
+};
+const bfVal = id => {
+  const v = parseFloat($(id).value);
+  return Number.isFinite(v) && v > 0 && v < 100 ? Math.round(v * 10) / 10 : null;
 };
 
 $('entry-form').addEventListener('submit', event => {
@@ -121,6 +142,7 @@ $('entry-form').addEventListener('submit', event => {
     bp: numVal('f-bp'), bpRpe: rpeVal('f-bp-rpe'),
     dl: numVal('f-dl'), dlRpe: rpeVal('f-dl-rpe'),
     weight: numVal('f-weight'),
+    bf: bfVal('f-bf'),
     total: null, seed: false,
   };
   if (entry.sq === null && entry.bp === null && entry.dl === null && entry.weight === null) {
@@ -146,6 +168,16 @@ $('target-add').addEventListener('click', () => {
 $('target-clear').addEventListener('click', () => {
   customTarget = null;
   try { localStorage.removeItem(TARGET_KEY); } catch { /* noop */ }
+  render();
+});
+
+$('f-height').value = heightCm;
+$('f-height').addEventListener('change', () => {
+  const v = parseFloat($('f-height').value);
+  if (Number.isFinite(v) && v > 0) {
+    heightCm = v;
+    try { localStorage.setItem(HEIGHT_KEY, String(v)); } catch { /* 保存不可でも計算には使う */ }
+  }
   render();
 });
 
