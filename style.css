@@ -1,0 +1,54 @@
+:root{color-scheme:dark;--bg:#14161a;--panel:#1d2026;--line:#2e323b;--muted:#9aa3af;--accent:#e0483e;--accent2:#e8c832;--text:#f2f4f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:6px 0 4px;letter-spacing:1px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+h2{font-size:14px;letter-spacing:1px;margin:0 0 12px;color:var(--accent2)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.countdown-list{display:grid;gap:10px}
+.countdown{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#191c21}
+.countdown .cd-name{font-size:13px;font-weight:600}
+.countdown .cd-date{font-size:11px;color:var(--muted);margin-left:8px}
+.countdown .cd-days{font-family:ui-monospace,monospace;font-size:15px;white-space:nowrap}
+.countdown .cd-days b{font-size:26px;color:var(--accent)}
+.target-setting{margin-top:12px}
+.target-setting summary{font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}
+.target-form{display:grid;gap:8px;margin-top:8px}
+.target-form input{background:#101216;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:11px;font-size:14px;min-height:44px}
+.target-form button{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px;font-size:13px;min-height:44px}
+.target-form button.ghost{color:var(--muted)}
+.best-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.best-item{border:1px solid var(--line);border-radius:10px;padding:12px;background:#191c21;display:flex;flex-direction:column;gap:6px}
+.best-item span{font-size:11px;color:var(--muted)}
+.best-item strong{font-family:ui-monospace,monospace;font-size:24px;font-weight:600}
+.best-item strong small{font-size:12px;color:var(--muted)}
+.best-item.total strong{color:var(--accent)}
+.weight-now{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.weight-now strong{color:var(--text);font-family:ui-monospace,monospace;font-size:17px}
+.weight-change{margin-left:8px;font-size:12px}
+.weight-chart{margin-top:10px}
+.weight-chart svg{width:100%;height:auto;display:block}
+.weight-chart .wc-note{font-size:11px;color:var(--muted);margin-top:6px}
+form{display:grid;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field span{font-size:11px;color:var(--muted)}
+.field input{background:#101216;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px;font-size:17px;min-height:48px;font-variant-numeric:tabular-nums}
+.lift-row{display:grid;grid-template-columns:1fr 96px;gap:10px}
+#save-entry{background:var(--accent);border:0;color:#fff;border-radius:10px;padding:14px;font-size:15px;font-weight:700;min-height:50px;margin-top:4px}
+.form-note{font-size:11px;color:var(--muted);margin:0;text-align:center}
+ol{list-style:none;margin:0;padding:0}
+.history li{border-bottom:1px solid var(--line);padding:11px 2px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.history li:last-child{border-bottom:0}
+.h-date{font-size:12px;color:var(--muted)}
+.h-lifts{font-size:13px;line-height:1.6}
+.h-lifts b{font-family:ui-monospace,monospace;font-weight:600}
+.h-rpe{color:var(--accent2);font-size:11px}
+.h-meta{font-size:12px;color:var(--muted);text-align:right}
+.h-meta b{color:var(--text);font-family:ui-monospace,monospace}
+.h-del{grid-column:2;justify-self:end;background:none;border:0;color:#7d8590;font-size:16px;min-width:36px;min-height:36px}
+.h-seed{font-size:10px;color:var(--accent2);border:1px solid #5a4d14;border-radius:4px;padding:1px 5px;margin-left:6px}
+.history-empty{font-size:12px;color:var(--muted)}
+footer p{font-size:10px;color:#6d7683;text-align:center}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
