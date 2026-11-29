@@ -52,3 +52,7 @@ ol{list-style:none;margin:0;padding:0}
 footer p{font-size:10px;color:#6d7683;text-align:center}
 button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.body-comp{margin-top:18px}
+.body-comp h3{font-size:14px;margin:0 0 10px}
+.bc-note{color:#9aa3ad;font-size:12px;margin:10px 0 0}
+.height-field{margin-top:14px;max-width:220px}
