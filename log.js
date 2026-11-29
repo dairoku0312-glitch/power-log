@@ -13,6 +13,7 @@ export const SEED_ENTRY = {
   bp: 155, bpRpe: null,
   dl: 212.5, dlRpe: null,
   weight: 90,
+  bf: null,
   total: 555,
   seed: true,
 };
@@ -34,6 +35,7 @@ export function daysUntil(dateStr, today = new Date()) {
 
 const num = v => (Number.isFinite(v) && v > 0 ? v : null);
 const rpe = v => (Number.isFinite(v) && v >= 1 && v <= 10 ? v : null);
+const pct = v => (Number.isFinite(v) && v > 0 && v < 100 ? Math.round(v * 10) / 10 : null);
 
 export function sanitizeEntries(value) {
   if (!Array.isArray(value)) return [];
@@ -45,6 +47,7 @@ export function sanitizeEntries(value) {
       bp: num(e.bp), bpRpe: rpe(e.bpRpe),
       dl: num(e.dl), dlRpe: rpe(e.dlRpe),
       weight: num(e.weight),
+      bf: pct(e.bf),
       total: num(e.total),
       seed: e.seed === true,
     }));
@@ -65,6 +68,35 @@ export function bests(entries) {
     sq: max('sq'), bp: max('bp'), dl: max('dl'),
     total: totals.length ? Math.max(...totals) : null,
   };
+}
+
+// 体組成の自動計算（体重・体脂肪率・身長から）
+// 脂肪量 = 体重 × 体脂肪率 / 除脂肪体重 = 体重 − 脂肪量
+// 筋肉量は骨格筋量の推定として 除脂肪体重 × 0.55
+// FFMI = 除脂肪体重 ÷ 身長(m)^2（身長が無ければ null）
+export function bodyComposition(weight, bodyFatPct, heightCm) {
+  if (!Number.isFinite(weight) || weight <= 0) return null;
+  if (!Number.isFinite(bodyFatPct) || bodyFatPct <= 0 || bodyFatPct >= 100) return null;
+  const round1 = v => Math.round(v * 10) / 10;
+  const fatMass = weight * (bodyFatPct / 100);
+  const ffm = weight - fatMass;
+  const h = Number.isFinite(heightCm) && heightCm > 0 ? heightCm / 100 : null;
+  return {
+    fatMass: round1(fatMass),
+    ffm: round1(ffm),
+    muscleMass: round1(ffm * 0.55),
+    ffmi: h ? round1(ffm / (h * h)) : null,
+  };
+}
+
+// 直近の「体重＋体脂肪率」がそろった記録の体組成
+export function latestComposition(entries, heightCm) {
+  const sorted = entries.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  for (const e of sorted) {
+    const comp = bodyComposition(e.weight, e.bf, heightCm);
+    if (comp) return { date: e.date, weight: e.weight, bf: e.bf, ...comp };
+  }
+  return null;
 }
 
 // 体重の推移（日付昇順・体重がある記録のみ）
