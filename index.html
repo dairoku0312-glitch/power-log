@@ -3,19 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14161a">
-  <title>大会準備ログ</title>
-  <link rel="stylesheet" href="style.css?v=20261129-1">
-  <script type="module" src="app.js?v=20261129-1"></script>
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>崖っぷちメタボRPG</title>
+  <link rel="stylesheet" href="style.css?v=20261206-1">
+  <script type="module" src="app.js?v=20261206-1"></script>
 </head>
 <body>
   <main>
     <header>
-      <h1>大会準備ログ</h1>
-      <p class="sub">減量と筋力維持を、ひとつの記録で。</p>
+      <h1>崖っぷちメタボRPG</h1>
+      <p class="sub">パワーとボディの二刀流で、大会まで進む。</p>
     </header>
 
+    <section class="status" aria-label="ステータス">
+      <div class="chapter-banner">
+        <span id="chapter-label" class="chapter-label">第1章 パワー編</span>
+        <span id="boss-line" class="boss-line"></span>
+      </div>
+      <p id="boss-countdown" class="boss-countdown"></p>
+
+      <div class="level-box">
+        <div class="level-head">
+          <span class="level-label">レベル</span>
+          <strong id="level-value" class="level-value">—</strong>
+          <span id="level-next" class="level-next"></span>
+        </div>
+        <div class="level-bar" role="img" aria-label="次のレベルまでの進み具合">
+          <div id="level-bar-fill" class="level-bar-fill"></div>
+        </div>
+      </div>
+
+      <h2>パワー値（ベスト）</h2>
+      <div class="best-grid">
+        <div class="best-item"><span>スクワット</span><strong id="best-sq">—</strong></div>
+        <div class="best-item"><span>ベンチプレス</span><strong id="best-bp">—</strong></div>
+        <div class="best-item"><span>デッドリフト</span><strong id="best-dl">—</strong></div>
+        <div class="best-item total"><span>合計</span><strong id="best-total">—</strong></div>
+      </div>
+
+      <h2>ボディ値（最新）</h2>
+      <div class="best-grid">
+        <div class="best-item"><span>体重</span><strong id="body-weight">—</strong></div>
+        <div class="best-item"><span>体脂肪率</span><strong id="body-bf">—</strong></div>
+        <div class="best-item"><span>除脂肪体重</span><strong id="bc-ffm">—</strong></div>
+        <div class="best-item"><span>筋肉量（推定）</span><strong id="bc-muscle">—</strong></div>
+        <div class="best-item"><span>脂肪量</span><strong id="bc-fat">—</strong></div>
+        <div class="best-item"><span>FFMI</span><strong id="bc-ffmi">—</strong></div>
+      </div>
+      <p id="bc-note" class="bc-note"></p>
+      <p class="weight-now">体重の流れ：<strong id="weight-latest">—</strong><span id="weight-change" class="weight-change"></span></p>
+      <div id="weight-chart" class="weight-chart" aria-label="体重の推移"></div>
+
+      <h2>称号</h2>
+      <ul id="title-list" class="title-list"></ul>
+    </section>
+
     <section class="countdowns" aria-label="大会までの残り日数">
+      <h2>大会カウントダウン</h2>
       <div id="countdown-list" class="countdown-list"></div>
       <details class="target-setting">
         <summary>目標日を追加（4月の大会などが決まったら）</summary>
@@ -28,49 +74,32 @@
       </details>
     </section>
 
-    <section class="bests" aria-label="ベスト記録">
-      <h2>ベスト</h2>
-      <div class="best-grid">
-        <div class="best-item"><span>スクワット</span><strong id="best-sq">—</strong></div>
-        <div class="best-item"><span>ベンチプレス</span><strong id="best-bp">—</strong></div>
-        <div class="best-item"><span>デッドリフト</span><strong id="best-dl">—</strong></div>
-        <div class="best-item total"><span>合計</span><strong id="best-total">—</strong></div>
-      </div>
-      <p class="weight-now">体重：<strong id="weight-latest">—</strong><span id="weight-change" class="weight-change"></span></p>
-      <div id="weight-chart" class="weight-chart" aria-label="体重の推移"></div>
-      <div id="body-comp" class="body-comp" hidden>
-        <h3>体組成（直近の記録から自動計算）</h3>
-        <div class="best-grid">
-          <div class="best-item"><span>脂肪量</span><strong id="bc-fat">—</strong></div>
-          <div class="best-item"><span>除脂肪体重</span><strong id="bc-ffm">—</strong></div>
-          <div class="best-item"><span>筋肉量（推定）</span><strong id="bc-muscle">—</strong></div>
-          <div class="best-item"><span>FFMI</span><strong id="bc-ffmi">—</strong></div>
-        </div>
-        <p id="bc-note" class="bc-note"></p>
-      </div>
-      <label class="field height-field"><span>身長 cm（FFMIの計算用）</span><input id="f-height" type="number" inputmode="decimal" step="0.1" min="0"></label>
-    </section>
-
     <section class="entry" aria-label="記録の入力">
-      <h2>今日の記録</h2>
+      <h2 id="entry-heading">今日の記録</h2>
       <form id="entry-form">
         <label class="field date-field"><span>日付</span><input id="f-date" type="date" required></label>
-        <div class="lift-row">
-          <label class="field"><span>スクワット kg</span><input id="f-sq" type="number" inputmode="decimal" step="0.5" min="0" placeholder="190"></label>
-          <label class="field rpe"><span>RPE</span><input id="f-sq-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
+        <div class="big-inputs">
+          <label class="field big"><span>体重 kg</span><input id="f-weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="90.0"></label>
+          <label class="field big"><span>体脂肪率 %</span><input id="f-bf" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="25.0"></label>
         </div>
-        <div class="lift-row">
-          <label class="field"><span>ベンチプレス kg</span><input id="f-bp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="155"></label>
-          <label class="field rpe"><span>RPE</span><input id="f-bp-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
-        </div>
-        <div class="lift-row">
-          <label class="field"><span>デッドリフト kg</span><input id="f-dl" type="number" inputmode="decimal" step="0.5" min="0" placeholder="212.5"></label>
-          <label class="field rpe"><span>RPE</span><input id="f-dl-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
-        </div>
-        <label class="field"><span>体重 kg</span><input id="f-weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="90.0"></label>
-        <label class="field"><span>体脂肪率 %</span><input id="f-bf" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="25.0"></label>
+        <details class="lift-details">
+          <summary>三種目も記録する（任意）</summary>
+          <div class="lift-row">
+            <label class="field"><span>スクワット kg</span><input id="f-sq" type="number" inputmode="decimal" step="0.5" min="0" placeholder="190"></label>
+            <label class="field rpe"><span>RPE</span><input id="f-sq-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
+          </div>
+          <div class="lift-row">
+            <label class="field"><span>ベンチプレス kg</span><input id="f-bp" type="number" inputmode="decimal" step="0.5" min="0" placeholder="155"></label>
+            <label class="field rpe"><span>RPE</span><input id="f-bp-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
+          </div>
+          <div class="lift-row">
+            <label class="field"><span>デッドリフト kg</span><input id="f-dl" type="number" inputmode="decimal" step="0.5" min="0" placeholder="212.5"></label>
+            <label class="field rpe"><span>RPE</span><input id="f-dl-rpe" type="number" inputmode="decimal" step="0.5" min="1" max="10" placeholder="9"></label>
+          </div>
+        </details>
         <button id="save-entry" type="submit">記録する</button>
-        <p id="form-note" class="form-note">やった種目だけ入れればOKです。</p>
+        <button id="cancel-edit" type="button" class="ghost" hidden>編集をやめる</button>
+        <p id="form-note" class="form-note">体重と体脂肪率だけでもOKです。</p>
       </form>
     </section>
 
@@ -80,7 +109,17 @@
       <p id="history-empty" class="history-empty" hidden>まだ記録がありません。</p>
     </section>
 
-    <footer><p>記録はこのブラウザに自動保存されます。</p></footer>
+    <section class="data" aria-label="データの保存と取り込み">
+      <h2>データ</h2>
+      <div class="data-buttons">
+        <button id="export-btn" type="button">記録をファイルに書き出す</button>
+        <label class="import-label">記録を取り込む<input id="import-file" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <p id="data-note" class="form-note">取り込みは、同じ日の同じ記録は重ねて入りません。</p>
+      <label class="field height-field"><span>身長 cm（FFMIの計算用）</span><input id="f-height" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    </section>
+
+    <footer><p>記録はこの端末のブラウザに自動保存されます。</p></footer>
   </main>
 </body>
 </html>

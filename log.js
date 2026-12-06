@@ -1,4 +1,4 @@
-// 大会準備ログの計算ロジック（DOM非依存・テスト可能）
+// 崖っぷちメタボRPGの計算ロジック（DOM非依存・テスト可能）
 export const FIXED_TARGETS = [
   { id: 'gifu', name: 'JBBF 岐阜大会', date: '2027-08-01' },
   { id: 'osaka', name: 'JBBF 大阪大会', date: '2027-08-08' },
@@ -106,4 +106,115 @@ export function weightSeries(entries) {
     .slice()
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .map(e => ({ date: e.date, weight: e.weight }));
+}
+
+// ===== RPG要素 =====
+
+// レベル: Lv = floor(トータルkg / 10)。次のレベルは次の10kg刻み。
+// 進捗バー用に「今のレベル内で何kg進んだか」「次まであと何kgか」も返す。
+export function levelInfo(total) {
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const level = Math.floor(total / 10);
+  const into = total - level * 10;
+  const nextTotal = (level + 1) * 10;
+  return {
+    level,
+    into,
+    nextTotal,
+    remain: nextTotal - total,
+    progress: into / 10, // 0〜1
+  };
+}
+
+// 章立て（今日の日付で自動判定）
+// 第1章 パワー編: 〜2027-04-30（ボスは4月の大会・日程未定）
+// 第2章 減量編: 2027-05-01〜2027-07-31（ボスは岐阜大会として残り日数を出す）
+// 第3章 ボディメイク編: 2027-08-01〜（ボスは岐阜→大阪の順）
+export function chapterFor(dateKey) {
+  const key = typeof dateKey === 'string' ? dateKey : dateKeyOf(dateKey || new Date());
+  if (key <= '2027-04-30') {
+    return {
+      num: 1,
+      name: 'パワー編',
+      label: '第1章 パワー編',
+      bossName: '2027年4月 パワーリフティング大会',
+      bossDate: null, // 日程未定
+      bossNote: '日程未定',
+    };
+  }
+  if (key <= '2027-07-31') {
+    return {
+      num: 2,
+      name: '減量編',
+      label: '第2章 減量編',
+      bossName: 'JBBF 岐阜大会',
+      bossDate: '2027-08-01',
+      bossNote: '',
+    };
+  }
+  if (key <= '2027-08-01') {
+    return {
+      num: 3,
+      name: 'ボディメイク編',
+      label: '第3章 ボディメイク編',
+      bossName: 'JBBF 岐阜大会',
+      bossDate: '2027-08-01',
+      bossNote: '',
+    };
+  }
+  return {
+    num: 3,
+    name: 'ボディメイク編',
+    label: '第3章 ボディメイク編',
+    bossName: 'JBBF 大阪大会',
+    bossDate: '2027-08-08',
+    bossNote: '',
+  };
+}
+
+// 称号（条件はベスト記録に対して判定）
+export const TITLES = [
+  { id: 'sq180', name: 'スクワット180kgの男', test: b => Number.isFinite(b.sq) && b.sq >= 180 },
+  { id: 'bp150', name: 'ベンチ150kgクラブ', test: b => Number.isFinite(b.bp) && b.bp >= 150 },
+  { id: 'dl200', name: 'デッド200kgの男', test: b => Number.isFinite(b.dl) && b.dl >= 200 },
+  { id: 'total500', name: 'トータル500超え', test: b => Number.isFinite(b.total) && b.total >= 500 },
+  { id: 'total550', name: 'トータル550超え', test: b => Number.isFinite(b.total) && b.total >= 550 },
+];
+
+// 称号の獲得状況（{id, name, earned} の配列）
+export function titleStatus(b) {
+  return TITLES.map(t => ({ id: t.id, name: t.name, earned: !!t.test(b) }));
+}
+
+// ===== 取り込み（インポート）のマージ =====
+
+// 重複判定キー: 日付＋各種の値が全部一致したら同じ記録とみなす
+export function entryKey(e) {
+  return [e.date, e.sq, e.bp, e.dl, e.weight, e.bf, e.total]
+    .map(v => (v === null || v === undefined ? '' : v))
+    .join('|');
+}
+
+// 取り込んだ記録を既存にマージする。idが無い取り込みデータには新しいidを付ける。
+// 戻り値: { merged, added }（added = 新しく増えた件数）
+export function mergeEntries(existing, incomingRaw, makeId) {
+  const genId = typeof makeId === 'function'
+    ? makeId
+    : () => `imp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const prepared = (Array.isArray(incomingRaw) ? incomingRaw : []).map(e => {
+    if (e && typeof e === 'object' && (typeof e.id !== 'string' || !e.id)) {
+      return { ...e, id: genId() };
+    }
+    return e;
+  });
+  const incoming = sanitizeEntries(prepared);
+  const seen = new Set(existing.map(entryKey));
+  const added = [];
+  for (const e of incoming) {
+    const k = entryKey(e);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    added.push(e);
+  }
+  return { merged: [...added, ...existing], added: added.length };
 }
